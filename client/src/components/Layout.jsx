@@ -133,13 +133,14 @@ export function Header() {
 
   const logout = () => { signOut(); navigate('/'); };
   const links = user ? [['/dashboard', 'myLists'], ['/reserved', 'reservedNav'], ['/profile', 'profile']] : [];
-  const desk = ({ isActive }) => `px-3 py-2.5 font-semibold no-underline ${isActive ? 'rounded-full bg-ink text-paper' : 'hover:text-signal-deep'}`;
+  const desk = ({ isActive }) => `px-3 py-2.5 font-semibold no-underline ${isActive ? 'bg-ink text-paper' : 'hover:text-signal-deep'}`;
   const mob = ({ isActive }) => `flex min-h-14 items-center justify-between border-b-2 border-ink/15 px-1 text-xl font-bold no-underline ${isActive ? 'text-signal-deep' : ''}`;
 
   return (
-    <div ref={ref} className="sticky top-0 z-40 mx-auto max-w-[1376px] px-3 pt-3 sm:px-8 sm:pt-5">
+    <div ref={ref} className="sticky top-0 z-40 bg-paper shadow-[0_1px_0_var(--color-edge)]">
+      <div className="relative mx-auto max-w-[1376px] px-4 sm:px-8">
       <a href="#main" className="sr-only z-50 bg-signal px-4 py-3 font-bold text-on-signal focus:not-sr-only focus:absolute focus:left-4 focus:top-4">{t('skipToContent')}</a>
-      <header className="glass flex items-center justify-between gap-3 py-2 pl-4 pr-2 sm:pl-5">
+      <header className="flex min-h-[76px] items-center justify-between gap-3">
         <Link to={user ? '/dashboard' : '/'} className="flex items-center gap-2.5 no-underline" aria-label={t('home')}>
           <Logo />
           <span className="display text-2xl">giftory</span>
@@ -202,6 +203,7 @@ export function Header() {
           {user && <button onClick={logout} className="btn btn-outline w-full">{t('logOut')}</button>}
         </div>
       )}
+      </div>
     </div>
   );
 }

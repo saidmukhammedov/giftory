@@ -19,7 +19,7 @@ export default function Reserved() {
           <p className="mt-3 text-lg text-mute">{t('reservedSub')}</p>
         </div>
         {isLoading && <p className="text-mute">{t('loading')}</p>}
-        {isError && <p role="alert" className="rounded-2xl bg-ink p-4 font-semibold text-paper">{t.error(error)}</p>}
+        {isError && <p role="alert" className="bg-ink p-4 font-semibold text-paper">{t.error(error)}</p>}
         {data?.length === 0 && (
           <div className="glass-card flex flex-col items-center gap-3 px-6 py-16 text-center">
             <p className="display text-3xl">{t('noneReservedTitle')}</p>
@@ -28,15 +28,15 @@ export default function Reserved() {
         )}
         <div className="grid gap-x-6 gap-y-8 [grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr))]">
           {data?.map((item, i) => (
-            <Tag key={item.id}>
+            <Tag key={item.id} index={i}>
               <ItemTile item={item} index={i} />
               <div>
-                {item.received && <span className="mb-2 inline-block bg-ink rounded-full px-3 py-1 text-[13px] font-bold text-paper">{t('received')}</span>}
+                {item.received && <span className="mb-2 inline-block bg-ink px-3 py-1 text-[13px] font-bold text-paper">{t('received')}</span>}
                 <h2 className="text-lg font-bold leading-tight">{item.name}</h2>
-                <p className="display text-lg tracking-tight">{item.myContribution ? t('youGave', { x: som(item.myContribution) }) : som(item.price)} {t('som')}</p>
+                <p className="hand text-2xl text-signal-deep">{item.myContribution ? t('youGave', { x: som(item.myContribution) }) : som(item.price)} {t('som')}</p>
               </div>
               {item.wishlist.thanks && (
-                <p className="border-l-4 border-signal pl-3 text-[15px]">
+                <p className="note p-3 text-[15px]">
                   <span className="block text-sm font-bold">{t('thanksFrom', { name: item.wishlist.owner })}</span>“{item.wishlist.thanks}”
                 </p>
               )}

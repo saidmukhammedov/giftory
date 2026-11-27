@@ -59,11 +59,11 @@ export default function AddItemModal({ list, onClose }) {
   const drop = (e) => { e.preventDefault(); setDragging(false); upload.mutate(e.dataTransfer.files?.[0]); };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-ink/30" onClick={dismiss}>
+    <div className="fixed inset-0 z-50 flex justify-end bg-scrim" onClick={dismiss}>
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="add-title" onClick={(e) => e.stopPropagation()} className="h-full w-full max-w-[540px]">
       <form
         onSubmit={(e) => { e.preventDefault(); add.mutate(); }}
-        className="flex h-full flex-col bg-card shadow-[0_40px_80px_-20px_var(--color-drop-deep)] sm:rounded-l-[32px]"
+        className="paper flex h-full flex-col shadow-[0_40px_80px_-20px_var(--color-drop)]"
       >
         <div className="flex items-start justify-between gap-4 border-b-2 border-ink/10 px-7 py-6">
           <div>
@@ -95,7 +95,7 @@ export default function AddItemModal({ list, onClose }) {
                 onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
                 onDragLeave={() => setDragging(false)}
                 onDrop={drop}
-                className={`relative flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-3 rounded-[22px] border-2 border-dashed border-ink/20 p-6 text-center focus-within:outline-3 focus-within:outline-signal ${dragging ? 'bg-signal/20' : 'bg-field hover:border-signal'}`}
+                className={`relative flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-3 border-2 border-dashed border-ink/20 p-6 text-center focus-within:outline-3 focus-within:outline-signal ${dragging ? 'bg-signal/20' : 'bg-field hover:border-signal'}`}
               >
                 <input type="file" accept="image/*" className="sr-only" onChange={pick} disabled={upload.isPending} />
                 <span className="grid size-16 place-items-center rounded-full bg-signal text-on-signal"><Gift size={30} /></span>
@@ -104,7 +104,7 @@ export default function AddItemModal({ list, onClose }) {
               </label>
             )}
 
-            {upload.isError && <p role="alert" className="rounded-2xl bg-ink p-3 text-sm font-semibold text-paper">{t.error(upload.error)}</p>}
+            {upload.isError && <p role="alert" className="bg-ink p-3 text-sm font-semibold text-paper">{t.error(upload.error)}</p>}
 
             {!form.image && (linkMode ? (
               <div className="flex gap-2">
@@ -147,7 +147,7 @@ export default function AddItemModal({ list, onClose }) {
                 <Wand size={18} /> {t(fill.isPending ? 'filling' : 'fillIn')}
               </button>
             </div>
-            {fill.isError && <p role="alert" className="rounded-2xl bg-ink p-3 text-sm font-semibold text-paper">{t.error(fill.error)}</p>}
+            {fill.isError && <p role="alert" className="bg-ink p-3 text-sm font-semibold text-paper">{t.error(fill.error)}</p>}
             {fill.isSuccess && <p role="status" className="text-sm font-semibold">{t('filled')}</p>}
           </div>
 
@@ -165,7 +165,7 @@ export default function AddItemModal({ list, onClose }) {
             </div>
           </fieldset>
 
-          <div className="flex items-center justify-between gap-4 rounded-[22px] bg-sheet p-4">
+          <div className="flex items-center justify-between gap-4 bg-sheet p-4">
             <div>
               <p id="group-label" className="font-bold">{t('groupToggle')}</p>
               <p className="text-sm text-mute">{t('groupToggleHint')}</p>
@@ -176,13 +176,13 @@ export default function AddItemModal({ list, onClose }) {
               aria-checked={form.isGroupGift}
               aria-labelledby="group-label"
               onClick={() => setForm({ ...form, isGroupGift: !form.isGroupGift })}
-              className={`flex h-[34px] w-[58px] shrink-0 cursor-pointer rounded-full p-1 transition-colors ${form.isGroupGift ? 'justify-end bg-signal' : 'justify-start bg-ink/15'}`}
+              className={`flex h-[34px] w-[58px] shrink-0 cursor-pointer p-1 transition-colors ${form.isGroupGift ? 'justify-end bg-signal' : 'justify-start bg-ink/15'}`}
             >
-              <span className="size-[26px] rounded-full bg-card shadow-[0_2px_0_var(--color-shade)]" />
+              <span className="size-[26px] bg-card shadow-[0_2px_0_var(--color-shade)]" />
             </button>
           </div>
 
-          {add.isError && <p role="alert" className="rounded-2xl bg-ink p-3 font-semibold text-paper">{t.error(add.error)}</p>}
+          {add.isError && <p role="alert" className="bg-ink p-3 font-semibold text-paper">{t.error(add.error)}</p>}
         </div>
 
         <div className="flex justify-end gap-3 border-t-2 border-ink/10 px-7 py-5">

@@ -34,7 +34,7 @@ export default function Verify() {
           <div className="glass-card flex w-full max-w-[480px] flex-col gap-5 p-7 sm:p-12" aria-live="polite">
             <h1 className="display text-5xl">{t('verifyTitle')}</h1>
             {verify.isPending && <p className="text-lg text-mute">{t('verifying')}</p>}
-            {verify.isError && <p role="alert" className="rounded-2xl bg-ink p-3 font-semibold text-paper">{t.error(verify.error)}</p>}
+            {verify.isError && <p role="alert" className="bg-ink p-3 font-semibold text-paper">{t.error(verify.error)}</p>}
             {verify.isSuccess && <p className="text-lg">{t('verifyOk', { email: verify.data.email })}</p>}
             {!verify.isPending && (
               <Link to={user ? '/profile' : '/login'} className="btn btn-primary self-start">{t(user ? 'profileTitle' : 'login')}</Link>

@@ -1,8 +1,8 @@
-import Gift3D, { GIFT_COLORS, TAKEN } from './Gift3D';
+import { Swatch, Wrapped, tilt } from './Craft';
 
-export function Tag({ className = '', children }) {
+export function Tag({ index = 0, className = '', children }) {
   return (
-    <div className={`glass-card group relative flex flex-col gap-3.5 p-4 pb-5 ${className}`}>
+    <div className={`glass-card taped flex flex-col gap-3.5 p-3.5 pb-5 ${className}`} style={tilt(index)}>
       {children}
     </div>
   );
@@ -20,12 +20,8 @@ export function Photo({ src, className = 'relative' }) {
 export function ItemTile({ item, index = 0, wrapped, hideImage, className = 'aspect-[4/3]' }) {
   const showPhoto = item.image && !hideImage && !wrapped;
   return (
-    <div className={`relative -mx-4 -mt-4 grid place-items-center overflow-hidden rounded-t-[28px] bg-sheet ${className}`}>
-      {showPhoto ? (
-        <Photo src={item.image} className="absolute inset-0" />
-      ) : (
-        <Gift3D size={84} colors={wrapped ? TAKEN : GIFT_COLORS[index % GIFT_COLORS.length]} lift={!wrapped} />
-      )}
+    <div className={`relative overflow-hidden ${className}`}>
+      {showPhoto ? <Photo src={item.image} className="absolute inset-0" /> : wrapped ? <Wrapped className="absolute inset-0" /> : <Swatch index={index} className="absolute inset-0" />}
     </div>
   );
 }

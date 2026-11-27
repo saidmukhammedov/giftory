@@ -16,7 +16,7 @@ import { som } from '../utils';
 const today = () => new Date().toLocaleDateString('en-CA');
 const isPast = (w) => !!w.eventDate && w.eventDate < today();
 
-const PRIORITY = { high: ['prioHigh', 'bg-signal text-on-signal'], medium: ['prioMedium', 'bg-mint text-on-bright'] };
+const PRIORITY = { high: ['prioHigh', 'bg-signal text-on-signal'], medium: ['prioMedium', 'bg-leaf text-on-bright'] };
 const AMOUNTS = [100000, 250000, 500000];
 
 export default function Wishlist() {
@@ -72,7 +72,7 @@ function Thanks({ wishlist }) {
   if (!wishlist.thanks) return null;
   return (
     <section className="mx-auto max-w-[1376px] px-4 pb-8 sm:px-8">
-      <div className="flex flex-col gap-2 rounded-[28px] bg-sun p-7 text-on-bright">
+      <div className="note taped flex flex-col gap-2 p-7">
         <p className="font-bold">{t('thanksFrom', { name: wishlist.owner.name })}</p>
         <p className="max-w-[40em] text-lg">“{wishlist.thanks}”</p>
       </div>
@@ -82,7 +82,7 @@ function Thanks({ wishlist }) {
 
 function Price({ item }) {
   const t = useT();
-  return <p className="display whitespace-nowrap text-lg tracking-tight">{som(item.price)} {t('som')}</p>;
+  return <p className="hand whitespace-nowrap text-2xl text-signal-deep">{som(item.price)} {t('som')}</p>;
 }
 
 function FriendView({ wishlist, items }) {
@@ -168,13 +168,13 @@ function FriendView({ wishlist, items }) {
             const amount = Math.min(amounts[item.id] || 250000, left(item));
             const named = `name-${item.id}`;
             return (
-              <Tag key={item.id} className={`${takenByOther ? 'opacity-80' : ''}`}>
+              <Tag key={item.id} index={index} className={takenByOther ? 'opacity-80' : ''}>
                 <ItemTile item={item} index={index} wrapped={!item.isGroupGift && item.isReserved} />
                 <div className="flex flex-col gap-1.5">
                   <div className="flex flex-wrap gap-2">
-                    {item.isGroupGift && <span className="bg-sun text-on-bright rounded-full px-3 py-1 text-[13px] font-bold">{t('groupGift')}</span>}
-                    {!item.isReserved && PRIORITY[item.priority] && <span className={`rounded-full px-3 py-1 text-[13px] font-bold ${PRIORITY[item.priority][1]}`}>{t(PRIORITY[item.priority][0])}</span>}
-                    {item.received && isMine(item) && <span className="bg-ink rounded-full px-3 py-1 text-[13px] font-bold text-paper">{t('received')}</span>}
+                    {item.isGroupGift && <span className="bg-amber text-on-bright px-3 py-1 text-[13px] font-bold">{t('groupGift')}</span>}
+                    {!item.isReserved && PRIORITY[item.priority] && <span className={`px-3 py-1 text-[13px] font-bold ${PRIORITY[item.priority][1]}`}>{t(PRIORITY[item.priority][0])}</span>}
+                    {item.received && isMine(item) && <span className="bg-ink px-3 py-1 text-[13px] font-bold text-paper">{t('received')}</span>}
                   </div>
                   <h2 id={named} className="text-xl font-bold leading-tight">{item.name}</h2>
                   <Price item={item} />
@@ -375,8 +375,8 @@ function OwnerView({ wishlist, items }) {
 
       <section className="mx-auto max-w-[1376px] px-4 pb-24 sm:px-8">
         <div className="grid gap-x-6 gap-y-8 [grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr))]">
-          <button onClick={() => setAdding(true)} className="group flex min-h-[400px] cursor-pointer flex-col items-center justify-center gap-3.5 rounded-[28px] border-2 border-dashed border-ink/20 p-6 transition-colors hover:border-signal hover:bg-card">
-            <span className="grid size-16 place-items-center rounded-full bg-signal text-on-signal shadow-[0_5px_0_var(--color-signal-edge)] transition-transform group-hover:-translate-y-1"><Plus size={28} /></span>
+          <button onClick={() => setAdding(true)} className="group flex min-h-[400px] cursor-pointer flex-col items-center justify-center gap-3.5 border-2 border-dashed border-ink/50 p-6 transition-colors hover:border-ink hover:bg-sheet">
+            <span className="grid size-16 place-items-center bg-signal text-on-signal transition-transform group-hover:-translate-y-1"><Plus size={28} /></span>
             <span className="text-lg font-bold">{t('addWish')}</span>
             <span className="max-w-[14em] text-center text-mute">{t('addTileText')}</span>
           </button>
@@ -386,7 +386,7 @@ function OwnerView({ wishlist, items }) {
             const given = item.isReserved || (item.isGroupGift && item.funded > 0);
             const pct = Math.round((item.funded / item.price) * 100) || 0;
             return (
-              <Tag key={item.id} className="pb-3.5">
+              <Tag key={item.id} index={index} className="pb-3.5">
                 <ItemTile item={item} index={index} wrapped={hidden} hideImage={hidden} />
                 {hidden ? (
                   <div>

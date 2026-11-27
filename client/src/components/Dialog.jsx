@@ -28,7 +28,7 @@ export default function Dialog({ title, onClose, children }) {
   const t = useT();
   const ref = useDialog(onClose);
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-ink/30 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-scrim p-4" onClick={onClose}>
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="dialog-title" onClick={(e) => e.stopPropagation()} className="pop flex max-h-full w-full max-w-[460px] flex-col gap-5 overflow-y-auto p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <h2 id="dialog-title" className="display text-3xl">{title}</h2>
