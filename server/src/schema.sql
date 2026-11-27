@@ -90,3 +90,29 @@ CREATE TABLE IF NOT EXISTS notifications (
   key     text PRIMARY KEY,
   sent_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sessions_valid_after timestamptz NOT NULL DEFAULT 'epoch';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at timestamptz;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS pending_email text;
+ALTER TABLE contributions ADD COLUMN IF NOT EXISTS request_id uuid;
+
+CREATE TABLE IF NOT EXISTS email_tokens (
+  token_hash text PRIMARY KEY,
+  user_id    uuid NOT NULL REFERENCES users ON DELETE CASCADE,
+  email      text NOT NULL,
+  expires_at timestamptz NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key          text PRIMARY KEY,
+  window_start timestamptz NOT NULL,
+  hits         int NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS contributions_user_idx ON contributions (user_id, item_id);
+CREATE UNIQUE INDEX IF NOT EXISTS contributions_request_idx ON contributions (user_id, request_id);
+CREATE INDEX IF NOT EXISTS images_owner_idx ON images (owner_id);
+CREATE INDEX IF NOT EXISTS items_collector_idx ON items (collector_id);
+CREATE INDEX IF NOT EXISTS items_image_idx ON items (image);
+CREATE INDEX IF NOT EXISTS password_resets_user_idx ON password_resets (user_id);
+CREATE INDEX IF NOT EXISTS email_tokens_user_idx ON email_tokens (user_id);

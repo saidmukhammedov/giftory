@@ -10,7 +10,12 @@ import previewRoutes from './routes/preview.js';
 import botRoutes from './routes/bot.js';
 import ogRoutes from './routes/og.js';
 
+for (const key of ['DATABASE_URL', 'JWT_SECRET']) {
+  if (!process.env[key]) throw new Error(`${key} is not set`);
+}
+
 const app = express();
+app.disable('x-powered-by');
 
 if (process.env.REDIRECT_TO) {
   app.use((req, res, next) => (req.method === 'GET' && !req.path.startsWith('/api') ? res.redirect(301, process.env.REDIRECT_TO + req.originalUrl) : next()));

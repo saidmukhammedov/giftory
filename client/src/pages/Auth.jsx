@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import api from '../api';
 import { useAuth } from '../auth';
-import { useT } from '../i18n';
+import { usePrefs } from '../i18n';
 import { Page, PrefsControls } from '../components/Layout';
 import { Logo, Send } from '../components/Icons';
 import Gift3D, { GIFT_COLORS } from '../components/Gift3D';
@@ -12,7 +12,7 @@ import { useProviders, telegramLoginUrl, TELEGRAM_ERRORS } from '../telegram';
 export default function Auth({ mode }) {
   const signup = mode === 'signup';
   const { user, signIn } = useAuth();
-  const t = useT();
+  const { t, lang } = usePrefs();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = params.get('next') || '/dashboard';
@@ -25,7 +25,7 @@ export default function Auth({ mode }) {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   const submit = useMutation({
-    mutationFn: () => api.post(`/auth/${signup ? 'register' : 'login'}`, form),
+    mutationFn: () => api.post(`/auth/${signup ? 'register' : 'login'}`, signup ? { ...form, lang } : form),
     onSuccess: (r) => { signIn(r.data); navigate(next, { replace: true }); },
   });
 

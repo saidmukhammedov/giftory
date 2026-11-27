@@ -16,28 +16,13 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <script>
-      try {
-        if (localStorage.getItem('giftory_theme') === 'dark') document.documentElement.classList.add('dark');
-        document.documentElement.lang = localStorage.getItem('giftory_lang') || 'en';
-      } catch (e) {}
-    </script>
+    <script src="/boot.js"></script>
     <style>html{background:#F4F4F1;color:#000;font-family:system-ui,sans-serif}html.dark{background:#161614;color:#F2F1EC}</style>
   </head>
   <body>
     <div id="root">
       <div class="boot"><span class="display">giftory</span><p class="boot-late">Taking a while? <a href="/">Reload the page</a></p></div>
     </div>
-    <script>
-      try {
-        var late = { uz: ['Uzoq yuklanyaptimi?', 'Sahifani yangilang'], ru: ['Долго загружается?', 'Обновите страницу'] }[document.documentElement.lang];
-        if (late) {
-          var p = document.querySelector('.boot-late');
-          p.firstChild.nodeValue = late[0] + ' ';
-          p.lastChild.textContent = late[1];
-        }
-      } catch (e) {}
-    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

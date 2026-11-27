@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
-import jwt from 'jsonwebtoken';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { one, query } from '../db.js';
-import { requireAuth, signToken } from '../middleware/auth.js';
+import { requireAuth, sign, signToken, verify } from '../middleware/auth.js';
+import { limit } from '../limit.js';
 
 const router = Router();
 const env = () => ({
@@ -22,20 +22,20 @@ const readCookie = (req) => req.headers.cookie?.split(/;\s*/).find((c) => c.star
 const safeNext = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') ? n : '/dashboard');
 
 router.post('/link', requireAuth, (req, res) => {
-  res.json({ ticket: jwt.sign({ link: req.userId }, process.env.JWT_SECRET, { expiresIn: '10m' }) });
+  res.json({ ticket: sign({ link: req.userId }, '10m') });
 });
 
-router.get('/start', (req, res) => {
+router.get('/start', limit('tg-start', 30, 600), (req, res) => {
   const e = env();
   if (!telegramEnabled()) return res.redirect('/login?error=telegram_off');
   let link = null;
   if (req.query.ticket) {
-    try { link = jwt.verify(String(req.query.ticket), process.env.JWT_SECRET).link; } catch { return res.redirect('/dashboard?error=telegram'); }
+    try { link = verify(String(req.query.ticket)).link; } catch { return res.redirect('/dashboard?error=telegram'); }
   }
   const state = b64url(crypto.randomBytes(24));
   const verifier = b64url(crypto.randomBytes(48));
   const challenge = b64url(crypto.createHash('sha256').update(verifier).digest());
-  const cookie = jwt.sign({ state, verifier, next: safeNext(req.query.next), link }, process.env.JWT_SECRET, { expiresIn: '10m' });
+  const cookie = sign({ state, verifier, next: safeNext(req.query.next), link }, '10m');
   res.setHeader('Set-Cookie', `${cookieName}=${cookie}; Path=/api/auth/telegram; HttpOnly; SameSite=Lax; Max-Age=600${e.site.startsWith('https') ? '; Secure' : ''}`);
   const params = new URLSearchParams({
     client_id: e.id, redirect_uri: `${e.site}/api/auth/telegram/callback`, response_type: 'code',
@@ -48,7 +48,7 @@ router.get('/callback', async (req, res) => {
   const e = env();
   res.setHeader('Set-Cookie', `${cookieName}=; Path=/api/auth/telegram; Max-Age=0`);
   let saved;
-  try { saved = jwt.verify(readCookie(req) || '', process.env.JWT_SECRET); } catch { return res.redirect('/login?error=telegram'); }
+  try { saved = verify(readCookie(req) || ''); } catch { return res.redirect('/login?error=telegram'); }
   const back = saved.link ? '/dashboard' : '/login';
   if (!req.query.code || req.query.state !== saved.state) return res.redirect(`${back}?error=telegram`);
 

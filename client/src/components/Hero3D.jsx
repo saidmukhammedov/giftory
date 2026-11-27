@@ -107,7 +107,7 @@ export default function Hero3D({ stage, cards, onFail }) {
     }
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.NeutralToneMapping;
 
     const scene = new THREE.Scene();
@@ -174,10 +174,11 @@ export default function Hero3D({ stage, cards, onFail }) {
     const origin = new THREE.Vector3(0, 0.9, 0);
     const target = new THREE.Vector3();
     let shown = 0, raf = 0;
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
 
     const frame = () => {
-      const t = reduce ? 0 : clock.getElapsedTime();
+      timer.update();
+      const t = reduce ? 0 : timer.getElapsed();
       const r = stage.current.getBoundingClientRect();
       const progress = clamp(-r.top / (r.height - innerHeight));
       shown += (progress - shown) * (reduce ? 1 : 0.09);

@@ -1,7 +1,9 @@
 import dns from 'node:dns/promises';
 import net from 'node:net';
 import { Router } from 'express';
+import { Agent, fetch } from 'undici';
 import { requireAuth } from '../middleware/auth.js';
+import { limit, byUser } from '../limit.js';
 import { fail } from './wishlists.js';
 
 const router = Router();
@@ -17,26 +19,34 @@ const privateIp = (ip) => {
   return v === '::1' || v === '::' || v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe80');
 };
 
-async function safeUrl(raw) {
+const publicLookup = (host, opts, cb) =>
+  dns.lookup(host, { all: true }).then((addrs) => {
+    if (!addrs.length || addrs.some((a) => privateIp(a.address))) return cb(Object.assign(new Error('Blocked address'), { code: 'EBLOCKED' }));
+    return opts?.all ? cb(null, addrs) : cb(null, addrs[0].address, addrs[0].family);
+  }, cb);
+const agent = new Agent({ connect: { lookup: publicLookup } });
+
+function safeUrl(raw) {
   let url;
   try { url = new URL(raw); } catch { return null; }
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
   if (url.port && !['80', '443'].includes(url.port)) return null;
-  const addrs = await dns.lookup(url.hostname, { all: true }).catch(() => []);
-  if (!addrs.length || addrs.some((a) => privateIp(a.address))) return null;
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  if (net.isIP(host) && privateIp(host)) return null;
   return url;
 }
 
 async function fetchPage(raw) {
-  let url = await safeUrl(raw);
+  let url = safeUrl(raw);
   for (let hop = 0; url && hop < 4; hop++) {
     const r = await fetch(url, {
       redirect: 'manual',
+      dispatcher: agent,
       signal: AbortSignal.timeout(8000),
       headers: { 'User-Agent': 'Mozilla/5.0 (compatible; GiftoryBot/1.0; +https://giftory.uz)', Accept: 'text/html', 'Accept-Language': 'uz,ru;q=0.9,en;q=0.8' },
     });
     if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
-      url = await safeUrl(new URL(r.headers.get('location'), url).href);
+      url = safeUrl(new URL(r.headers.get('location'), url).href);
       continue;
     }
     if (!r.ok || !(r.headers.get('content-type') || '').includes('html')) return null;
@@ -87,7 +97,7 @@ const toPrice = (v) => {
   return n > 0 ? Math.round(n) : null;
 };
 
-router.post('/', requireAuth, async (req, res) => {
+router.post('/', requireAuth, limit('preview', 40, 600, byUser), async (req, res) => {
   const page = await fetchPage(String(req.body.url || '')).catch(() => null);
   if (!page) throw fail(422, "Couldn't read that page. Fill in the details yourself.");
   const ld = jsonLd(page.html);

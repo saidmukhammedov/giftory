@@ -4,12 +4,33 @@ import { query, one, updates } from '../db.js';
 import { requireAuth, optionalAuth } from '../middleware/auth.js';
 import { removeImages } from './images.js';
 import { notifyThanks } from '../bot.js';
+import { limit, byUser } from '../limit.js';
+import * as v from '../validate.js';
 
 const router = Router();
 export const fail = (status, message) => Object.assign(new Error(message), { status });
 
 const LIST_COLUMNS = { title: 'title', occasion: 'occasion', eventDate: 'event_date', note: 'note', thanks: 'thanks' };
+const LIST_RULES = {
+  title: (x) => v.text(x, 120, 'Give your wishlist a name'),
+  occasion: (x) => v.text(x, 60),
+  eventDate: v.date,
+  note: (x) => v.text(x, 1000),
+  thanks: (x) => v.text(x, 1000),
+};
 export const ITEM_COLUMNS = { name: 'name', link: 'link', price: 'price', image: 'image', note: 'note', priority: 'priority', isGroupGift: 'is_group_gift', received: 'received' };
+export const ITEM_RULES = {
+  name: (x) => v.text(x, 200, 'Give the wish a name'),
+  link: v.url,
+  price: (x) => v.money(x, 'Enter a price in so‘m'),
+  image: v.image,
+  note: (x) => v.text(x, 1000),
+  priority: (x) => v.oneOf(x, ['low', 'medium', 'high']),
+  isGroupGift: v.bool,
+  received: v.bool,
+};
+const MAX_LISTS = 100;
+const MAX_ITEMS = 200;
 
 const toList = (w) => ({ id: w.id, title: w.title, occasion: w.occasion, eventDate: w.event_date, note: w.note, thanks: w.thanks, slug: w.slug, createdAt: w.created_at });
 
@@ -80,12 +101,13 @@ router.get('/mine', requireAuth, async (req, res) => {
   res.json(rows.map((w) => ({ ...toList(w), total: w.total, reserved: w.reserved })));
 });
 
-router.post('/', requireAuth, async (req, res) => {
-  const { title, occasion, eventDate, note } = req.body;
-  if (!title?.trim()) throw fail(400, 'Give your wishlist a name');
+router.post('/', requireAuth, limit('lists', 30, 3600, byUser), async (req, res) => {
+  const b = { ...v.pick(req.body, LIST_RULES), title: LIST_RULES.title(req.body.title) };
+  const { n } = await one('SELECT count(*)::int AS n FROM wishlists WHERE owner_id = $1', [req.userId]);
+  if (n >= MAX_LISTS) throw fail(409, `You can have up to ${MAX_LISTS} wishlists`);
   const list = await one(
     'INSERT INTO wishlists (owner_id, title, occasion, event_date, note, slug) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *',
-    [req.userId, title.trim(), occasion || null, eventDate || null, note || null, crypto.randomBytes(6).toString('base64url')]
+    [req.userId, b.title, b.occasion ?? null, b.eventDate ?? null, b.note ?? null, crypto.randomBytes(6).toString('base64url')]
   );
   res.status(201).json(toList(list));
 });
@@ -109,30 +131,31 @@ router.get('/:slug', optionalAuth, async (req, res) => {
 
 router.patch('/:id', requireAuth, async (req, res) => {
   await ownedList(req.params.id, req.userId);
-  const { sql, values } = updates(req.body, LIST_COLUMNS, 2);
+  const b = v.pick(req.body, LIST_RULES);
+  const { sql, values } = updates(b, LIST_COLUMNS, 2);
   if (!sql) throw fail(400, 'Nothing to update');
   const list = await one(`UPDATE wishlists SET ${sql} WHERE id = $1 RETURNING *`, [req.params.id, ...values]);
-  if (req.body.thanks) await notifyThanks(list.id);
+  if (b.thanks) await notifyThanks(list.id);
   res.json(toList(list));
 });
 
 router.delete('/:id', requireAuth, async (req, res) => {
   await ownedList(req.params.id, req.userId);
-  const items = await query('DELETE FROM items WHERE wishlist_id = $1 RETURNING image', [req.params.id]);
+  const items = await query('SELECT image FROM items WHERE wishlist_id = $1 AND image IS NOT NULL', [req.params.id]);
   await query('DELETE FROM wishlists WHERE id = $1', [req.params.id]);
   await removeImages(items.map((i) => i.image));
   res.status(204).end();
 });
 
-router.post('/:id/items', requireAuth, async (req, res) => {
+router.post('/:id/items', requireAuth, limit('items', 200, 3600, byUser), async (req, res) => {
   await ownedList(req.params.id, req.userId);
-  const { name, price, link, image, note, priority = 'medium', isGroupGift = false } = req.body;
-  if (!name?.trim()) throw fail(400, 'Give the wish a name');
-  if (!(Number(price) >= 0)) throw fail(400, 'Enter a price in so‘m');
+  const b = { priority: 'medium', isGroupGift: false, ...v.pick(req.body, ITEM_RULES), name: ITEM_RULES.name(req.body.name), price: ITEM_RULES.price(req.body.price) };
+  const { n } = await one('SELECT count(*)::int AS n FROM items WHERE wishlist_id = $1', [req.params.id]);
+  if (n >= MAX_ITEMS) throw fail(409, `A wishlist can have up to ${MAX_ITEMS} wishes`);
   const item = await one(
     `INSERT INTO items (wishlist_id, name, price, link, image, note, priority, is_group_gift)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
-    [req.params.id, name.trim(), Math.round(Number(price)), link || null, image || null, note || null, priority, !!isGroupGift]
+    [req.params.id, b.name, b.price, b.link ?? null, b.image ?? null, b.note ?? null, b.priority, b.isGroupGift]
   );
   res.status(201).json((await serializeItems([item], null, true))[0]);
 });

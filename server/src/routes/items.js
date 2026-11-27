@@ -1,11 +1,14 @@
 import { Router } from 'express';
 import { query, one, updates } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
-import { ITEM_COLUMNS, fail, ownedList, serializeItems } from './wishlists.js';
+import { ITEM_COLUMNS, ITEM_RULES, fail, ownedList, serializeItems } from './wishlists.js';
+import { limit, byUser } from '../limit.js';
+import { pick } from '../validate.js';
 import { removeImages } from './images.js';
 import { notifyFunded, notifyReserved } from '../bot.js';
 
 const router = Router();
+const act = limit('item-action', 120, 600, byUser);
 const single = async (item, userId, ownerView = false) => (await serializeItems([item], userId, ownerView))[0];
 
 const findItem = async (id) => {
@@ -35,7 +38,7 @@ router.get('/reserved/mine', requireAuth, async (req, res) => {
 router.patch('/:id', requireAuth, async (req, res) => {
   const item = await findItem(req.params.id);
   await ownedList(item.wishlist_id, req.userId);
-  const { sql, values } = updates(req.body, ITEM_COLUMNS, 2);
+  const { sql, values } = updates(pick(req.body, ITEM_RULES), ITEM_COLUMNS, 2);
   if (!sql) throw fail(400, 'Nothing to update');
   const updated = await one(`UPDATE items SET ${sql}, updated_at = now() WHERE id = $1 RETURNING *`, [req.params.id, ...values]);
   if (updated.image !== item.image) await removeImages([item.image]);
@@ -50,7 +53,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
   res.status(204).end();
 });
 
-router.post('/:id/reserve', requireAuth, async (req, res) => {
+router.post('/:id/reserve', requireAuth, act, async (req, res) => {
   notOwner(await findItem(req.params.id), req.userId);
   const item = await one(
     `UPDATE items SET reserved_by = $2, reserved_at = now(), updated_at = now()
@@ -71,20 +74,29 @@ router.delete('/:id/reserve', requireAuth, async (req, res) => {
   res.json(await single(item, req.userId));
 });
 
-router.post('/:id/contribute', requireAuth, async (req, res) => {
+router.post('/:id/contribute', requireAuth, act, async (req, res) => {
   const amount = Math.round(Number(req.body.amount));
-  if (!(amount > 0)) throw fail(400, 'Enter an amount above zero');
+  if (!(amount > 0 && amount <= 1e12)) throw fail(400, 'Enter an amount above zero');
+  const requestId = /^[0-9a-f-]{36}$/i.test(req.body.requestId || '') ? req.body.requestId : null;
   notOwner(await findItem(req.params.id), req.userId);
-  const item = await one(
-    `WITH up AS (
-       UPDATE items SET funded = funded + $2, updated_at = now()
-       WHERE id = $1 AND is_group_gift AND funded + $2 <= price RETURNING *
-     ), ins AS (
-       INSERT INTO contributions (item_id, user_id, amount) SELECT id, $3, $2 FROM up
-     )
-     SELECT * FROM up`,
-    [req.params.id, amount, req.userId]
-  );
+  const done = async () => res.json(await single(await findItem(req.params.id), req.userId));
+  if (requestId && (await one('SELECT 1 FROM contributions WHERE user_id = $1 AND request_id = $2', [req.userId, requestId]))) return done();
+  let item;
+  try {
+    item = await one(
+      `WITH up AS (
+         UPDATE items SET funded = funded + $2, updated_at = now()
+         WHERE id = $1 AND is_group_gift AND funded + $2 <= price RETURNING *
+       ), ins AS (
+         INSERT INTO contributions (item_id, user_id, amount, request_id) SELECT id, $3, $2, $4 FROM up
+       )
+       SELECT * FROM up`,
+      [req.params.id, amount, req.userId, requestId]
+    );
+  } catch (e) {
+    if (e.code === '23505') return done();
+    throw e;
+  }
   if (!item) throw fail(409, 'That amount is more than what is left to raise');
   await notifyFunded(item);
   res.json(await single(item, req.userId));

@@ -54,13 +54,19 @@ await new Promise((r) => api.stdout.once('data', r));
 const B = 'http://127.0.0.1:5055/api';
 let pass = 0, failN = 0;
 const ok = (c, m) => { c ? pass++ : failN++; console.log(c ? '  ok ' : '  FAIL', m); };
+let fixedIp = null;
+const someIp = () => fixedIp || `198.51.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
 async function call(method, path, body, token) {
-  const r = await fetch(B + path, { method, headers: { 'content-type': 'application/json', ...(token && { authorization: 'Bearer ' + token }) }, body: body && JSON.stringify(body) });
+  const r = await fetch(B + path, { method, headers: { 'content-type': 'application/json', 'x-real-ip': someIp(), ...(token && { authorization: 'Bearer ' + token }) }, body: body && JSON.stringify(body) });
   const text = await r.text();
   return { status: r.status, data: text ? JSON.parse(text) : null, raw: text };
 }
+const mails = () => (fs.existsSync(OUTBOX) ? fs.readFileSync(OUTBOX, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : []);
+const verifyMail = (to) => call('POST', '/auth/verify', { token: mails().filter((m) => m.to === to).pop()?.body.match(/#token=([\w-]+)/)?.[1] });
 const reg = async (n) => (await call('POST', '/auth/register', { name: n, email: n + '@t.uz', password: 'password1', acceptTerms: true })).data.token;
-const owner = await reg('madina'), a = await reg('jasur'), b = await reg('dilnoza');
+let owner = await reg('madina');
+let a = await reg('jasur');
+const b = await reg('dilnoza');
 ok((await call('POST', '/auth/register', { name: 'x', email: 'MADINA@t.uz', password: 'password1', acceptTerms: true })).status === 409, 'duplicate email rejected');
 ok((await call('POST', '/auth/register', { name: 'y', email: 'y@t.uz', password: 'password1' })).status === 400, 'sign-up without accepting the terms is refused');
 ok((await call('POST', '/auth/login', { email: 'madina@t.uz', password: 'nope' })).status === 401, 'wrong password rejected');
@@ -162,24 +168,35 @@ const { ticket: t2 } = (await call('POST', '/auth/telegram/link', null, emailUse
 ok((await telegramLogin({ ticket: t2 })).loc === '/dashboard?error=telegram_taken', "can't connect a Telegram account that another account already uses");
 ok((await call('POST', '/auth/telegram/link')).status === 401, 'connecting requires being logged in');
 
-ok((await call('PATCH', '/auth/me', { name: 'Madina Y.', email: 'madina.new@t.uz' }, owner)).data.user.email === 'madina.new@t.uz', 'profile: name and email updated');
+const pendingMe = (await call('PATCH', '/auth/me', { name: 'Madina Y.', email: 'madina.new@t.uz' }, owner)).data.user;
+ok(pendingMe.name === 'Madina Y.' && pendingMe.email === 'madina@t.uz' && pendingMe.pendingEmail === 'madina.new@t.uz', 'profile: new email waits for confirmation');
+ok((await verifyMail('madina.new@t.uz')).data.email === 'madina.new@t.uz', 'confirmation link from the email works');
+const confirmedMe = (await call('GET', '/auth/me', null, owner)).data.user;
+ok(confirmedMe.email === 'madina.new@t.uz' && confirmedMe.emailVerified && !confirmedMe.pendingEmail, 'profile: email switched after confirming');
+ok((await verifyMail('madina.new@t.uz')).status === 400, 'a confirmation link works only once');
 ok((await call('PATCH', '/auth/me', { name: 'x', email: 'jasur@t.uz' }, owner)).status === 409, "profile: can't take another account's email");
 ok((await call('PATCH', '/auth/me', { name: 'x', email: '' }, owner)).status === 400, "profile: email can't be removed while it's the login");
 ok((await call('PUT', '/auth/password', { currentPassword: 'wrong', newPassword: 'newpassword1' }, owner)).status === 400, 'password: wrong current password refused');
-ok((await call('PUT', '/auth/password', { currentPassword: 'password1', newPassword: 'newpassword1' }, owner)).status === 200, 'password: changed');
+const oldOwner = owner;
+const changed = await call('PUT', '/auth/password', { currentPassword: 'password1', newPassword: 'newpassword1' }, owner);
+ok(changed.status === 200 && changed.data.token, 'password: changed');
+owner = changed.data.token;
+ok((await call('GET', '/auth/me', null, oldOwner)).status === 401 && (await call('GET', '/auth/me', null, owner)).status === 200, 'password change ends other sessions');
 ok((await call('POST', '/auth/login', { email: 'madina.new@t.uz', password: 'newpassword1' })).status === 200, 'password: new one works');
 ok((await call('PUT', '/auth/password', { newPassword: 'abcdefgh1' }, s1.token)).status === 400, 'Telegram-only account must add an email before a password');
 await call('PATCH', '/auth/me', { name: 'Madina Telegram', email: 'tg.madina@t.uz' }, s1.token);
+await verifyMail('tg.madina@t.uz');
 ok((await call('DELETE', '/auth/telegram', null, s1.token)).status === 400, "can't disconnect Telegram without a password");
-ok((await call('PUT', '/auth/password', { newPassword: 'abcdefgh1' }, s1.token)).data.user.hasPassword, 'Telegram account sets a password');
-ok((await call('DELETE', '/auth/telegram', null, s1.token)).data.user.telegram === false, 'then disconnects Telegram');
+const tgPw = (await call('PUT', '/auth/password', { newPassword: 'abcdefgh1' }, s1.token)).data;
+ok(tgPw.user.hasPassword, 'Telegram account sets a password');
+ok((await call('DELETE', '/auth/telegram', null, tgPw.token)).data.user.telegram === false, 'then disconnects Telegram');
 
 const gone = await reg('temp');
 const gl = (await call('POST', '/wishlists', { title: 'Temp list' }, gone)).data;
 const gi = (await call('POST', `/wishlists/${gl.id}/items`, { name: 'Thing', price: 10 }, gone)).data;
 await call('POST', `/items/${gi.id}/reserve`, null, a);
 ok((await call('DELETE', '/auth/me', null, gone)).status === 204, 'account deleted');
-ok((await call('GET', '/auth/me', null, gone)).status === 404 && (await call('GET', `/wishlists/${gl.slug}`)).status === 404, 'its lists are gone too');
+ok((await call('GET', '/auth/me', null, gone)).status === 401 && (await call('GET', `/wishlists/${gl.slug}`)).status === 404, 'its lists are gone too');
 ok((await call('POST', '/auth/login', { email: 'temp@t.uz', password: 'password1' })).status === 401, "deleted account can't log in");
 
 const guest = (await call('POST', '/auth/guest', { name: 'Aziza', acceptTerms: true })).data;
@@ -188,13 +205,17 @@ ok((await call('POST', '/auth/guest', { name: 'Aziza' })).status === 400, 'guest
 
 const providers = (await call('GET', '/auth/providers')).data;
 ok(providers.reset && providers.bot === 'giftory_test_bot', 'password reset and the bot are offered when configured');
-ok((await call('POST', '/auth/forgot', { email: 'nobody@t.uz' })).status === 200 && !fs.existsSync(OUTBOX), 'unknown email: same answer, no email sent');
+const mailsBefore = mails().length;
+ok((await call('POST', '/auth/forgot', { email: 'nobody@t.uz' })).status === 200 && mails().length === mailsBefore, 'unknown email: same answer, no email sent');
 ok((await call('POST', '/auth/forgot', { email: 'Jasur@t.uz', lang: 'ru' })).status === 200, 'reset requested');
 const mail = JSON.parse(fs.readFileSync(OUTBOX, 'utf8').trim().split('\n').pop());
 const resetToken = mail.body.match(/#token=([\w-]+)/)?.[1];
-ok(mail.to === 'Jasur@t.uz' && /парол/i.test(mail.subject) && resetToken, 'reset email sent in the chosen language');
+ok(mail.to === 'jasur@t.uz' && /парол/i.test(mail.subject) && resetToken, 'reset email sent in the chosen language');
 ok((await call('POST', '/auth/reset', { token: resetToken, password: 'short' })).status === 400, 'reset needs a long enough password');
-ok((await call('POST', '/auth/reset', { token: resetToken, password: 'brandnew1' })).data.token, 'reset link sets a new password and logs in');
+const oldA = a;
+a = (await call('POST', '/auth/reset', { token: resetToken, password: 'brandnew1' })).data.token;
+ok(a, 'reset link sets a new password and logs in');
+ok((await call('GET', '/auth/me', null, oldA)).status === 401, 'reset ends the old sessions');
 ok((await call('POST', '/auth/login', { email: 'jasur@t.uz', password: 'brandnew1' })).status === 200, 'new password works');
 ok((await call('POST', '/auth/reset', { token: resetToken, password: 'another11' })).status === 400, 'a reset link works only once');
 
@@ -281,6 +302,29 @@ ok((await call('GET', '/items/reserved/mine', null, a)).data.find((i) => i.id ==
 ok((await call('POST', '/preview', { url: 'http://127.0.0.1:5055/api/health' }, a)).status === 422, 'link preview refuses private addresses');
 ok((await call('POST', '/preview', { url: 'file:///etc/passwd' }, a)).status === 422, 'link preview refuses non-web links');
 ok((await call('POST', '/preview', { url: 'https://example.com' })).status === 401, 'link preview needs an account');
+const vl = (await call('POST', '/wishlists', { title: 'Checks' }, a)).data;
+ok((await call('POST', `/wishlists/${vl.id}/items`, { name: 'Bad', price: 1, link: 'javascript:alert(1)' }, a)).status === 400, 'links must be http or https');
+ok((await call('POST', `/wishlists/${vl.id}/items`, { name: 'x'.repeat(201), price: 1 }, a)).status === 400, 'over-long text is refused');
+ok((await call('PATCH', `/wishlists/${vl.id}`, { eventDate: 'soon' }, a)).status === 400, 'bad dates are refused');
+ok((await call('POST', '/auth/register', { name: 'Bad', email: 'not-an-email', password: 'password1', acceptTerms: true })).status === 400, 'sign-up checks the email');
+const fake = await fetch(B + '/images', { method: 'POST', headers: { 'content-type': 'image/png', authorization: 'Bearer ' + a }, body: '<html><script>alert(1)</script></html>' });
+ok(fake.status === 400, 'a page disguised as a photo is refused');
+
+const gg = (await call('POST', `/wishlists/${vl.id}/items`, { name: 'Pot', price: 1000, isGroupGift: true }, a)).data;
+const requestId = crypto.randomUUID();
+await call('POST', `/items/${gg.id}/contribute`, { amount: 100, requestId }, b);
+const twice = (await call('POST', `/items/${gg.id}/contribute`, { amount: 100, requestId }, b)).data;
+ok(twice.funded === 100 && twice.myContribution === 100, 'a repeated chip-in request counts once');
+
+fixedIp = '203.0.113.7';
+const forgots = [];
+for (let n = 0; n < 4; n++) forgots.push((await call('POST', '/auth/forgot', { email: 'dilnoza@t.uz' })).status);
+ok(forgots.slice(0, 3).every((st) => st === 200) && forgots[3] === 429, 'password reset emails are rate limited');
+const logins = [];
+for (let n = 0; n < 9; n++) logins.push((await call('POST', '/auth/login', { email: 'dilnoza@t.uz', password: 'wrong' })).status);
+ok(logins[7] === 401 && logins[8] === 429, 'repeated wrong passwords are rate limited');
+fixedIp = null;
+
 tgServer.close();
 fs.rmSync(OUTBOX, { force: true });
 

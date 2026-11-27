@@ -9,6 +9,8 @@ export default {
 
   profile: 'Profile', profileTitle: 'Your profile', profileSub: 'We only keep what Giftory needs to work.',
   details: 'Name and email', detailsHint: 'Your name is shown on your wishlists.', emailHint: 'Used only to log in. We never send marketing emails.',
+  emailPending: 'We sent a link to {email}. Open it to confirm the new email.', emailUnverified: 'Your email isn’t confirmed yet.', resendLink: 'Send the link again', linkSent: 'Sent. Check your inbox.',
+  verifyTitle: 'Confirm your email', verifying: 'Confirming…', verifyOk: '{email} is confirmed. Thank you!',
   saveChanges: 'Save changes', saving: 'Saving…', saved: 'Saved',
   passwordTitle: 'Password', currentPassword: 'Current password', newPassword: 'New password', updatePassword: 'Update password', setPassword: 'Set a password',
   passwordNeedsEmail: 'Add an email above to also log in with a password.', passwordUpdated: 'Password updated',

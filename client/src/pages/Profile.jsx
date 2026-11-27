@@ -26,7 +26,7 @@ function Status({ m, ok }) {
 }
 
 export default function Profile() {
-  const { user, setUser, signOut } = useAuth();
+  const { user, setUser, signIn, signOut } = useAuth();
   const t = useT();
   const navigate = useNavigate();
   const providers = useProviders();
@@ -38,7 +38,8 @@ export default function Profile() {
   const keepAccount = () => { setConfirmDelete(false); requestAnimationFrame(() => deleteButton.current?.focus()); };
 
   const saveDetails = useMutation({ mutationFn: () => api.patch('/auth/me', details), onSuccess: (r) => setUser(r.data.user) });
-  const savePw = useMutation({ mutationFn: () => api.put('/auth/password', pw), onSuccess: (r) => { setUser(r.data.user); setPw({ currentPassword: '', newPassword: '' }); } });
+  const savePw = useMutation({ mutationFn: () => api.put('/auth/password', pw), onSuccess: (r) => { signIn(r.data); setPw({ currentPassword: '', newPassword: '' }); } });
+  const resend = useMutation({ mutationFn: () => api.post('/auth/verify/resend') });
   const disconnect = useMutation({ mutationFn: () => api.delete('/auth/telegram'), onSuccess: (r) => setUser(r.data.user) });
   const remove = useMutation({ mutationFn: () => api.delete('/auth/me'), onSuccess: () => { signOut(); navigate('/', { replace: true }); } });
 
@@ -67,6 +68,13 @@ export default function Profile() {
               <input className="input font-normal" type="email" autoComplete="email" required={user.hasPassword} value={details.email} onChange={(e) => setDetails({ ...details, email: e.target.value })} aria-describedby="email-hint" />
               <span id="email-hint" className="text-sm font-normal text-mute">{t('emailHint')}</span>
             </label>
+            {(user.pendingEmail || (user.email && !user.emailVerified)) && (
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-sun/40 p-4">
+                <p className="flex-1 font-semibold">{user.pendingEmail ? t('emailPending', { email: user.pendingEmail }) : t('emailUnverified')}</p>
+                <button type="button" className="btn min-h-11 px-4 text-sm" disabled={resend.isPending || resend.isSuccess} onClick={() => resend.mutate()}>{t(resend.isSuccess ? 'linkSent' : 'resendLink')}</button>
+                {resend.isError && <p role="alert" className="w-full font-semibold">{t.error(resend.error)}</p>}
+              </div>
+            )}
             <label className="flex flex-col gap-2 font-bold">
               <span>{t('birthday')} <span className="font-normal text-mute">{t('optional')}</span></span>
               <input className="input font-normal" type="date" max={new Date().toLocaleDateString('en-CA')} value={details.birthday} onChange={(e) => setDetails({ ...details, birthday: e.target.value })} aria-describedby="bday-hint" />

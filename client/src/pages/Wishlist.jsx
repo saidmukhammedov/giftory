@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../api';
@@ -93,12 +93,14 @@ function FriendView({ wishlist, items }) {
   const [amounts, setAmounts] = useState({});
   const [flash, setFlash] = useState('');
   const [pending, setPending] = useState(null);
+  const chipKeys = useRef({});
   const past = isPast(wishlist);
   const ownerFirst = wishlist.owner.name?.split(' ')[0];
 
   const act = useMutation({
     mutationFn: ({ method, url, body }) => api[method](url, body),
-    onSuccess: async (_, { focus = [] }) => {
+    onSuccess: async (_, { focus = [], body }) => {
+      if (body?.requestId) chipKeys.current = {};
       await qc.invalidateQueries({ queryKey: ['wishlist', wishlist.slug] });
       requestAnimationFrame(() => focus.map((id) => document.getElementById(id)).find(Boolean)?.focus());
     },
@@ -216,7 +218,7 @@ function FriendView({ wishlist, items }) {
                               <button key={a} className="chip flex-1 px-1.5 text-sm" aria-pressed={amount === a} onClick={() => setAmounts({ ...amounts, [item.id]: a })}>{som(a)}</button>
                             ))}
                           </div>
-                          <button id={`chip-${item.id}`} aria-describedby={named} className="btn btn-primary" disabled={act.isPending} onClick={() => run({ method: 'post', url: `/items/${item.id}/contribute`, body: { amount }, focus: [`chip-${item.id}`, `funded-${item.id}`] })}>
+                          <button id={`chip-${item.id}`} aria-describedby={named} className="btn btn-primary" disabled={act.isPending} onClick={() => run({ method: 'post', url: `/items/${item.id}/contribute`, body: { amount, requestId: (chipKeys.current[item.id] ??= crypto.randomUUID()) }, focus: [`chip-${item.id}`, `funded-${item.id}`] })}>
                             {t('chipIn', { x: som(amount) })}
                           </button>
                         </>

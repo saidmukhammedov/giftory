@@ -10,6 +10,8 @@ const TEXTS = {
     thanks: '💌 {owner} sizga rahmat aytdi: “{text}”',
     resetSubject: 'Giftory parolini tiklash',
     resetBody: 'Giftory’da parolni tiklash so‘raldi. Yangi parol o‘rnatish uchun havolani oching (1 soat amal qiladi):\n\n{link}\n\nAgar buni siz so‘ramagan bo‘lsangiz, xatni e’tiborsiz qoldiring.',
+    verifySubject: 'Giftory: emailingizni tasdiqlang',
+    verifyBody: 'Bu email Giftory akkauntiga qo‘shildi. Tasdiqlash uchun havolani oching (24 soat amal qiladi):\n\n{link}\n\nAgar buni siz qilmagan bo‘lsangiz, xatni e’tiborsiz qoldiring.',
     previewText: '{owner}ning sovg‘alar ro‘yxati. Sovg‘ani yashirincha band qiling, hech kim takrorlamaydi.',
   },
   ru: {
@@ -23,6 +25,8 @@ const TEXTS = {
     thanks: '💌 {owner} благодарит вас: «{text}»',
     resetSubject: 'Сброс пароля Giftory',
     resetBody: 'Кто-то запросил сброс пароля в Giftory. Чтобы задать новый пароль, откройте ссылку (действует 1 час):\n\n{link}\n\nЕсли это были не вы, просто проигнорируйте письмо.',
+    verifySubject: 'Giftory: подтвердите почту',
+    verifyBody: 'Эту почту добавили в аккаунт Giftory. Чтобы подтвердить, откройте ссылку (действует 24 часа):\n\n{link}\n\nЕсли это были не вы, просто проигнорируйте письмо.',
     previewText: 'Список желаний {owner}. Забронируйте подарок тайно, без повторов.',
   },
   en: {
@@ -36,6 +40,8 @@ const TEXTS = {
     thanks: '💌 {owner} says thank you: “{text}”',
     resetSubject: 'Reset your Giftory password',
     resetBody: 'Someone asked to reset your Giftory password. Open this link to set a new one (it works for 1 hour):\n\n{link}\n\nIf this wasn’t you, ignore this email.',
+    verifySubject: 'Confirm your email for Giftory',
+    verifyBody: 'This email was added to a Giftory account. Open this link to confirm it (it works for 24 hours):\n\n{link}\n\nIf this wasn’t you, ignore this email.',
     previewText: '{owner}’s wishlist. Reserve a gift in secret, nobody doubles up.',
   },
 };
