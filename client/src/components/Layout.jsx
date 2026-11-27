@@ -214,7 +214,7 @@ export function Footer() {
   return (
     <footer className="legacy">
       <div className="mx-auto max-w-[1376px] px-4 pb-4 sm:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t-2 border-ink pt-7">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pt-7">
           <div className="flex items-center gap-4">
             <span className="display text-xl">giftory</span>
             <span className="text-[15px] text-mute">{t('madeIn')}</span>
