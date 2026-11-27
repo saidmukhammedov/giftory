@@ -4,6 +4,8 @@ import { useAuth } from '../auth';
 import { usePrefs } from '../i18n';
 import { Page, Header } from '../components/Layout';
 import Gift3D, { GIFT_COLORS } from '../components/Gift3D';
+import { Tag, ItemTile } from '../components/Tag';
+import { som } from '../utils';
 
 const Hero3D = lazy(() => import('../components/Hero3D'));
 
@@ -14,6 +16,31 @@ const Still = () => (
     <Gift3D size={64} colors={GIFT_COLORS[2]} />
   </div>
 );
+
+function GroupCard() {
+  const { t } = usePrefs();
+  const price = 4800000, funded = 2900000;
+  return (
+    <figure aria-label={t('groupAria')} className="w-full max-w-[300px] -rotate-3 justify-self-center text-ink sm:max-w-[340px]">
+      <Tag>
+        <div aria-hidden="true" className="contents">
+          <ItemTile item={{}} index={4} />
+          <div className="flex flex-col gap-1.5">
+            <span className="self-start rounded-full bg-sun px-3 py-1 text-[13px] font-bold text-on-bright">{t('groupGift')}</span>
+            <p className="text-xl font-bold leading-tight">{t('demoEspresso')}</p>
+            <p className="display whitespace-nowrap text-lg tracking-tight">{som(price)} {t('som')}</p>
+          </div>
+          <div className="bar"><span style={{ '--p': funded / price }} /></div>
+          <div className="flex flex-wrap justify-between gap-2 text-sm">
+            <span className="font-semibold">{t('raised', { x: som(funded) })}</span>
+            <span className="text-mute">{t('chipped', { n: 3 })}</span>
+          </div>
+          <span className="btn btn-primary">{t('chipIn', { x: som(250000) })}</span>
+        </div>
+      </Tag>
+    </figure>
+  );
+}
 
 export default function Landing() {
   const { user, ready } = useAuth();
@@ -29,7 +56,7 @@ export default function Landing() {
   ].map(([k, p]) => ({ title: t(k), price: `${p} ${t('som')}`, state: t('stillOpen') })), [t]);
 
   if (ready && user) return <Navigate to="/dashboard" replace />;
-  const h2 = 'display text-[clamp(34px,4.2vw,64px)] [text-wrap:balance]';
+  const h2 = 'display text-[clamp(34px,4.2vw,64px)]';
   const p = 'mt-4 text-[17px] leading-relaxed sm:text-lg';
 
   return (
@@ -40,7 +67,7 @@ export default function Landing() {
           <div className={`stage-view ${gl === 'off' ? '!relative !h-[100svh]' : ''}`}>
             {gl === 'on' ? <Suspense fallback={<Still />}><Hero3D stage={stage} cards={cards} onFail={fail} /></Suspense> : <Still />}
             <div className="ch ch-0" data-ch="-1,0.15">
-              <h1 className={`display [text-wrap:balance] ${lang === 'ru' ? 'text-[clamp(44px,6.4vw,104px)]' : 'text-[clamp(48px,7.6vw,124px)]'}`}>{t('heroTitle')}</h1>
+              <h1 className={`display ${lang === 'ru' ? 'text-[clamp(44px,6.4vw,104px)]' : 'text-[clamp(48px,7.6vw,124px)]'}`}>{t('heroTitle')}</h1>
               <p className={`${p} max-w-[34ch]`}>{t('heroSub')}</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link to="/signup" className="btn btn-primary min-h-[58px] px-8 text-lg">{t('create')}</Link>
@@ -58,26 +85,19 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="bg-cobalt text-[#F4F1EA]">
+        <section className="bg-cobalt text-on-cobalt">
           <div className="mx-auto grid max-w-[1376px] items-center gap-14 px-4 py-24 sm:px-8 sm:py-32 md:grid-cols-[1.2fr_1fr]">
             <div>
-              <h2 className="display max-w-[12ch] text-[clamp(40px,5.6vw,92px)] [text-wrap:balance]">{t('groupTitle')}</h2>
-              <p className="mt-6 max-w-[40ch] text-lg leading-relaxed text-white">{t('groupText')}</p>
+              <h2 className="display max-w-[12ch] text-[clamp(40px,5.6vw,92px)]">{t('groupTitle')}</h2>
+              <p className="mt-6 max-w-[40ch] text-lg leading-relaxed">{t('groupText')}</p>
             </div>
-            <div className="jar justify-self-center" role="img" aria-label={t('groupAria')}>
-              <b style={{ height: '60%' }} />
-              <div className="absolute inset-x-0 top-[47%] text-center text-[#17171A]">
-                <p className="display text-[clamp(30px,4vw,44px)]">2 900 000</p>
-                <p className="mt-2 text-[15px] font-semibold">{t('ofTotal', { total: '4 800 000' })}</p>
-                <p className="text-[15px]">{t('chipped', { n: 3 })}</p>
-              </div>
-            </div>
+            <GroupCard />
           </div>
         </section>
 
         <section className="mx-auto flex max-w-[1376px] flex-col items-center px-4 py-28 text-center sm:px-8 sm:py-36">
           <Gift3D size={110} colors={GIFT_COLORS[1]} open />
-          <h2 className="display mt-4 max-w-[13ch] text-[clamp(40px,6vw,96px)] [text-wrap:balance]">{t('ctaTitle')}</h2>
+          <h2 className="display mt-4 max-w-[13ch] text-[clamp(40px,6vw,96px)]">{t('ctaTitle')}</h2>
           <p className="mt-5 max-w-[40ch] text-lg text-mute">{t('ctaText')}</p>
           <Link to="/signup" className="btn btn-primary mt-9 min-h-[58px] px-9 text-lg">{t('create')}</Link>
         </section>

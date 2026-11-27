@@ -1,13 +1,13 @@
 export const GIFT_COLORS = [
   ['var(--color-cobalt)', 'var(--color-sun)'],
-  ['var(--color-signal)', '#F8F7F3'],
-  ['var(--color-mint)', '#17171A'],
+  ['var(--color-signal)', 'var(--color-cream)'],
+  ['var(--color-mint)', 'var(--color-on-bright)'],
   ['var(--color-pink)', 'var(--color-sun)'],
   ['var(--color-sun)', 'var(--color-cobalt)'],
-  ['var(--color-lime)', '#17171A'],
+  ['var(--color-lime)', 'var(--color-on-bright)'],
 ];
 
-export const TAKEN = ['#17171A', 'var(--color-signal)'];
+export const TAKEN = ['var(--color-on-bright)', 'var(--color-signal)'];
 
 export default function Gift3D({ size = 120, colors = GIFT_COLORS[0], open, lift, className = '' }) {
   const [c, r] = colors;

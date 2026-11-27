@@ -63,7 +63,7 @@ export default function AddItemModal({ list, onClose }) {
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="add-title" onClick={(e) => e.stopPropagation()} className="h-full w-full max-w-[540px]">
       <form
         onSubmit={(e) => { e.preventDefault(); add.mutate(); }}
-        className="flex h-full flex-col bg-card shadow-[0_40px_80px_-20px_rgb(0_0_0/.5)] sm:rounded-l-[32px]"
+        className="flex h-full flex-col bg-card shadow-[0_40px_80px_-20px_var(--color-drop-deep)] sm:rounded-l-[32px]"
       >
         <div className="flex items-start justify-between gap-4 border-b-2 border-ink/10 px-7 py-6">
           <div>
@@ -178,7 +178,7 @@ export default function AddItemModal({ list, onClose }) {
               onClick={() => setForm({ ...form, isGroupGift: !form.isGroupGift })}
               className={`flex h-[34px] w-[58px] shrink-0 cursor-pointer rounded-full p-1 transition-colors ${form.isGroupGift ? 'justify-end bg-signal' : 'justify-start bg-ink/15'}`}
             >
-              <span className="size-[26px] rounded-full bg-card shadow-[0_2px_0_rgb(0_0_0/.2)]" />
+              <span className="size-[26px] rounded-full bg-card shadow-[0_2px_0_var(--color-shade)]" />
             </button>
           </div>
 

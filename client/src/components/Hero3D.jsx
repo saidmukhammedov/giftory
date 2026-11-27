@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const COL = { orange: 0xff4d00, cobalt: 0x2d5bff, ink: 0x17171a, paper: 0xf4f1ea, mint: 0x6fe3bf, sun: 0xffd233, pink: 0xff5c93, lime: 0xb6f04a };
-const CARD_COLORS = [['#2D5BFF', '#F4F1EA'], ['#FF5C93', '#17171A'], ['#FFD233', '#17171A'], ['#6FE3BF', '#17171A']];
+const tok = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
+const COL = { orange: 'signal', cobalt: 'cobalt', ink: 'on-bright', paper: 'on-cobalt', mint: 'mint', sun: 'sun', pink: 'pink', lime: 'lime' };
+const CARD_COLORS = [['cobalt', 'on-cobalt'], ['pink', 'on-bright'], ['sun', 'on-bright'], ['mint', 'on-bright']];
 const CROWD = [
   [{ w: 1.1, h: 1.3, d: 1.1, color: COL.cobalt, ribbon: COL.sun }, [-2.6, 0, 0.6], 0.5],
   [{ w: 0.8, h: 0.7, d: 0.8, color: COL.pink, ribbon: COL.sun }, [-1.75, 0, 1.75], -0.3],
@@ -19,8 +20,8 @@ const span = (p, a, b) => clamp((p - a) / (b - a));
 const ease = (t) => 1 - (1 - t) ** 3;
 const lerp = (a, b, t) => a + (b - a) * t;
 
-const paper = (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.6, clearcoat: 0.15, clearcoatRoughness: 0.5 });
-const satin = (color) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.22, metalness: 0.05, sheen: 1, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.3 });
+const paper = (color) => new THREE.MeshPhysicalMaterial({ color: tok(color), roughness: 0.6, clearcoat: 0.15, clearcoatRoughness: 0.5 });
+const satin = (color) => new THREE.MeshPhysicalMaterial({ color: tok(color), roughness: 0.22, metalness: 0.05, sheen: 1, sheenColor: new THREE.Color(tok('snow')), sheenRoughness: 0.3 });
 const solid = (m) => ((m.castShadow = true), (m.receiveShadow = true), m);
 
 function gift({ w, h, d, color, ribbon }) {
@@ -116,7 +117,7 @@ export default function Hero3D({ stage, cards, onFail }) {
     scene.environmentIntensity = 0.5;
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
-    const key = new THREE.DirectionalLight(0xffffff, 2.4);
+    const key = new THREE.DirectionalLight(tok('snow'), 2.4);
     key.position.set(5, 9, 6);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
@@ -144,7 +145,7 @@ export default function Hero3D({ stage, cards, onFail }) {
     scene.add(taken);
     const cardGeo = new THREE.PlaneGeometry(1.2, 1.52);
     const items = cards.map((card, i) => {
-      const m = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: cardTexture(card, CARD_COLORS[i % 4]), transparent: true, toneMapped: false, side: THREE.DoubleSide }));
+      const m = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: cardTexture(card, CARD_COLORS[i % 4].map(tok)), transparent: true, toneMapped: false, side: THREE.DoubleSide }));
       m.castShadow = true;
       scene.add(m);
       return m;

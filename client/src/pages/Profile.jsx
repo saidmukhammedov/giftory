@@ -69,9 +69,9 @@ export default function Profile() {
               <span id="email-hint" className="text-sm font-normal text-mute">{t('emailHint')}</span>
             </label>
             {(user.pendingEmail || (user.email && !user.emailVerified)) && (
-              <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-sun/40 p-4">
-                <p className="flex-1 font-semibold">{user.pendingEmail ? t('emailPending', { email: user.pendingEmail }) : t('emailUnverified')}</p>
-                <button type="button" className="btn min-h-11 px-4 text-sm" disabled={resend.isPending || resend.isSuccess} onClick={() => resend.mutate()}>{t(resend.isSuccess ? 'linkSent' : 'resendLink')}</button>
+              <div className="-mt-2 flex flex-wrap items-center gap-x-3">
+                <p className="font-semibold text-signal-deep">{user.pendingEmail ? t('emailPending', { email: user.pendingEmail }) : t('emailUnverified')}</p>
+                <button type="button" className="min-h-11 cursor-pointer font-semibold underline disabled:cursor-default disabled:no-underline disabled:text-mute" disabled={resend.isPending || resend.isSuccess} onClick={() => resend.mutate()}>{t(resend.isSuccess ? 'linkSent' : 'resendLink')}</button>
                 {resend.isError && <p role="alert" className="w-full font-semibold">{t.error(resend.error)}</p>}
               </div>
             )}

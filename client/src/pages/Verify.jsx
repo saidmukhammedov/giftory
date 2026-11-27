@@ -23,7 +23,7 @@ export default function Verify() {
 
   return (
     <Page>
-      <div className="mx-auto flex min-h-screen max-w-[1240px] flex-col gap-8 px-4 pb-14 pt-7 sm:px-8">
+      <div className="mx-auto flex min-h-svh max-w-[1240px] flex-col gap-8 px-4 pb-14 pt-7 sm:px-8">
         <header className="flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 no-underline" aria-label={t('home')}>
             <Logo /> <span className="display text-2xl">giftory</span>

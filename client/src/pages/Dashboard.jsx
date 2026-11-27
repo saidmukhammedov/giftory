@@ -84,10 +84,7 @@ export default function Dashboard() {
       <Header />
       <main id="main" tabIndex={-1} className="mx-auto flex max-w-[1376px] flex-col gap-8 px-4 pb-24 pt-12 outline-none sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="text-lg text-mute">{t('hi', { name: user.name.split(' ')[0] })}</p>
-            <h1 className="display mt-2 text-[clamp(38px,4.4vw,60px)]">{t('yourLists')}</h1>
-          </div>
+          <h1 className="display text-[clamp(38px,4.4vw,60px)]">{t('yourLists')}</h1>
           {!creating && <button ref={newButton} className="btn btn-primary" onClick={() => start()}><Plus size={18} /> {t('newList')}</button>}
         </div>
 
@@ -100,16 +97,16 @@ export default function Dashboard() {
         {lists && <Countdown lists={lists} />}
 
         {lists?.length === 0 && !creating && (
-          <section aria-labelledby="templates" className="glass-card flex flex-col gap-6 p-7">
+          <section aria-labelledby="templates" className="flex flex-col gap-6">
             <div>
               <h2 id="templates" className="display text-3xl">{t('noListsTitle')}</h2>
               <p className="mt-2 max-w-xl text-mute">{t('templatesText')}</p>
             </div>
-            <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))]">
+            <div className="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))]">
               {TEMPLATES.map((tpl, i) => {
                 const date = tpl.date(user);
                 return (
-                  <button key={tpl.key} onClick={() => start(tpl)} className="group flex cursor-pointer items-center justify-between gap-2 rounded-[22px] bg-sheet py-3 pl-5 pr-1 text-left transition-transform hover:-translate-y-1">
+                  <button key={tpl.key} onClick={() => start(tpl)} className="glass-card group flex cursor-pointer items-center justify-between gap-2 py-4 pl-6 pr-2 text-left transition-transform hover:-translate-y-1">
                     <span className="flex flex-col gap-1">
                       <span className="display text-xl">{t(tpl.key)}</span>
                       <span className="text-sm text-mute">{date ? t.date(date) : t('pickDateLater')}</span>
@@ -128,8 +125,8 @@ export default function Dashboard() {
             <Link key={l.id} to={`/w/${l.slug}`} className="glass-card group relative flex flex-col gap-4 p-7 no-underline transition-transform duration-300 hover:-translate-y-1">
               <Gift3D size={62} colors={GIFT_COLORS[lists.indexOf(l) % GIFT_COLORS.length]} lift className="absolute right-2 top-1" />
               <div className="min-h-[84px] pr-24">
-                <p className="text-sm font-bold text-mute">{[l.occasion && t.occasion(l.occasion), t.date(l.eventDate)].filter(Boolean).join(', ')}</p>
-                <h2 className="display mt-1.5 break-words text-[26px] group-hover:text-signal-deep">{l.title}</h2>
+                <h2 className="display break-words text-[26px] group-hover:text-signal-deep">{l.title}</h2>
+                <p className="mt-2 text-sm font-bold text-mute">{[l.occasion && t.occasion(l.occasion), t.date(l.eventDate)].filter(Boolean).join(', ')}</p>
               </div>
               <div className="flex gap-1.5" aria-hidden="true">
                 {Array.from({ length: Math.max(l.total, 1) }, (_, i) => (
@@ -156,13 +153,13 @@ function Countdown({ lists }) {
   if (!next) return null;
   const days = daysUntil(next.eventDate.slice(0, 10));
   return (
-    <Link to={`/w/${next.slug}`} className="group relative grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-4 overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#3463FF,#2D5BFF_45%,#1F45E0)] p-6 text-[#F4F1EA] no-underline shadow-[0_6px_0_#1A3CC4,0_30px_50px_-30px_rgb(45_91_255/.8)] transition-transform hover:-translate-y-1 sm:grid-cols-[auto_1fr_auto] sm:gap-x-10 sm:p-10">
+    <Link to={`/w/${next.slug}`} className="group relative grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-4 overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,var(--color-cobalt-hi),var(--color-cobalt)_45%,var(--color-cobalt-lo))] p-6 text-on-cobalt no-underline shadow-[0_6px_0_var(--color-cobalt-edge),0_30px_50px_-30px_var(--color-glow)] transition-transform hover:-translate-y-1 sm:grid-cols-[auto_1fr_auto] sm:gap-x-10 sm:p-10">
       <p className="display text-[64px] leading-[.8] text-sun sm:text-[clamp(72px,10vw,136px)]">{days}</p>
       <div className="col-span-2 row-start-2 min-w-0 break-words sm:col-span-1 sm:col-start-2 sm:row-start-1">
-        <p className="text-white sm:text-lg">{t('daysUntil', { n: days })}</p>
-        <p className="display mt-1.5 text-[clamp(24px,3vw,40px)] [text-wrap:balance]">{next.title}</p>
+        <p className="sm:text-lg">{t('daysUntil', { n: days })}</p>
+        <p className="display mt-1.5 text-[clamp(24px,3vw,40px)]">{next.title}</p>
         <div className="mt-4 flex max-w-md gap-1.5" aria-hidden="true">
-          {Array.from({ length: Math.max(next.total, 1) }, (_, i) => <span key={i} className={`seg ${i < next.reserved ? '!bg-sun' : '!bg-white/25'}`} />)}
+          {Array.from({ length: Math.max(next.total, 1) }, (_, i) => <span key={i} className={`seg ${i < next.reserved ? '!bg-sun' : '!bg-on-cobalt/25'}`} />)}
         </div>
         <p className="mt-2.5 font-semibold">{next.total ? t('pickedOf', { p: next.reserved, t: next.total }) : t('noWishesYet')}</p>
       </div>
@@ -232,7 +229,7 @@ function Upcoming() {
         <h2 id="upcoming" className="display text-[clamp(30px,3.6vw,48px)]">{t('upcomingTitle')}</h2>
         <p className="mt-1 text-mute">{t('upcomingSub')}</p>
       </div>
-      <ul className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]">
+      <ul className="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]">
         {people.map((p) => (
           <li key={p.id} className="glass-card flex items-center gap-4 p-5">
             {p.avatarUrl ? (

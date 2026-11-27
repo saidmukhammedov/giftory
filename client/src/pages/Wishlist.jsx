@@ -16,7 +16,7 @@ import { som } from '../utils';
 const today = () => new Date().toLocaleDateString('en-CA');
 const isPast = (w) => !!w.eventDate && w.eventDate < today();
 
-const PRIORITY = { high: ['prioHigh', 'bg-signal text-on-signal'], medium: ['prioMedium', 'bg-mint text-[#17171A]'] };
+const PRIORITY = { high: ['prioHigh', 'bg-signal text-on-signal'], medium: ['prioMedium', 'bg-mint text-on-bright'] };
 const AMOUNTS = [100000, 250000, 500000];
 
 export default function Wishlist() {
@@ -72,7 +72,7 @@ function Thanks({ wishlist }) {
   if (!wishlist.thanks) return null;
   return (
     <section className="mx-auto max-w-[1376px] px-4 pb-8 sm:px-8">
-      <div className="flex flex-col gap-2 rounded-[28px] bg-sun p-7 text-[#17171A]">
+      <div className="flex flex-col gap-2 rounded-[28px] bg-sun p-7 text-on-bright">
         <p className="font-bold">{t('thanksFrom', { name: wishlist.owner.name })}</p>
         <p className="max-w-[40em] text-lg">“{wishlist.thanks}”</p>
       </div>
@@ -172,7 +172,7 @@ function FriendView({ wishlist, items }) {
                 <ItemTile item={item} index={index} wrapped={!item.isGroupGift && item.isReserved} />
                 <div className="flex flex-col gap-1.5">
                   <div className="flex flex-wrap gap-2">
-                    {item.isGroupGift && <span className="bg-sun text-[#17171A] rounded-full px-3 py-1 text-[13px] font-bold">{t('groupGift')}</span>}
+                    {item.isGroupGift && <span className="bg-sun text-on-bright rounded-full px-3 py-1 text-[13px] font-bold">{t('groupGift')}</span>}
                     {!item.isReserved && PRIORITY[item.priority] && <span className={`rounded-full px-3 py-1 text-[13px] font-bold ${PRIORITY[item.priority][1]}`}>{t(PRIORITY[item.priority][0])}</span>}
                     {item.received && isMine(item) && <span className="bg-ink rounded-full px-3 py-1 text-[13px] font-bold text-paper">{t('received')}</span>}
                   </div>
@@ -205,7 +205,7 @@ function FriendView({ wishlist, items }) {
                   {item.isGroupGift && (
                     <>
                       <div className="bar" role="progressbar" aria-label={t('raisedAria')} aria-valuemin={0} aria-valuemax={item.price} aria-valuenow={item.funded}>
-                        <span style={{ width: `${Math.min(100, (item.funded / item.price) * 100)}%` }} />
+                        <span style={{ '--p': Math.min(1, item.funded / item.price) }} />
                       </div>
                       <div className="flex flex-wrap justify-between gap-2 text-sm">
                         <span className="font-semibold">{t('raised', { x: som(item.funded) })}</span>
@@ -376,7 +376,7 @@ function OwnerView({ wishlist, items }) {
       <section className="mx-auto max-w-[1376px] px-4 pb-24 sm:px-8">
         <div className="grid gap-x-6 gap-y-8 [grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr))]">
           <button onClick={() => setAdding(true)} className="group flex min-h-[400px] cursor-pointer flex-col items-center justify-center gap-3.5 rounded-[28px] border-2 border-dashed border-ink/20 p-6 transition-colors hover:border-signal hover:bg-card">
-            <span className="grid size-16 place-items-center rounded-full bg-signal text-on-signal shadow-[0_5px_0_#B83700] transition-transform group-hover:-translate-y-1"><Plus size={28} /></span>
+            <span className="grid size-16 place-items-center rounded-full bg-signal text-on-signal shadow-[0_5px_0_var(--color-signal-edge)] transition-transform group-hover:-translate-y-1"><Plus size={28} /></span>
             <span className="text-lg font-bold">{t('addWish')}</span>
             <span className="max-w-[14em] text-center text-mute">{t('addTileText')}</span>
           </button>
@@ -401,7 +401,7 @@ function OwnerView({ wishlist, items }) {
                 )}
                 {item.isGroupGift && (
                   <div className="flex flex-col gap-2">
-                    <div className="bar"><span style={{ width: `${Math.min(100, pct)}%` }} /></div>
+                    <div className="bar"><span style={{ '--p': Math.min(1, pct / 100) }} /></div>
                     <span className="text-sm text-mute">{t('groupRaised', { p: pct })}</span>
                   </div>
                 )}

@@ -13,7 +13,7 @@ export default function QrDialog({ url, title, onClose }) {
   return (
     <Dialog title={t('qrTitle')} onClose={onClose}>
       <p className="text-mute">{t('qrText')}</p>
-      <div role="img" aria-label={t('qrAria', { t: title })} className="mx-auto w-full max-w-[300px] bg-white p-2 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
+      <div role="img" aria-label={t('qrAria', { t: title })} className="mx-auto w-full max-w-[300px] bg-snow p-2 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
       <a className="btn btn-primary no-underline" href={file} download={`giftory-${title.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase()}.svg`}>{t('qrDownload')}</a>
     </Dialog>
   );

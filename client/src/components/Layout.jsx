@@ -8,7 +8,7 @@ import Crowd from './Crowd';
 
 export function Page({ children }) {
   return (
-    <div className="relative isolate min-h-screen overflow-clip">
+    <div className="relative isolate min-h-svh overflow-clip">
       {children}
       <Footer />
     </div>
@@ -18,6 +18,7 @@ export function Page({ children }) {
 const box = 'edge';
 
 const LANG_NAMES = { en: 'English', uz: 'O‘zbekcha', ru: 'Русский' };
+const LANG_SHORT = { en: 'Eng', uz: 'O‘zb', ru: 'Рус' };
 
 export function LangSwitch() {
   const { t, lang, setLang } = usePrefs();
@@ -27,9 +28,9 @@ export function LangSwitch() {
       onClick={() => setLang(next)}
       aria-label={`${t('language')}: ${LANG_NAMES[lang]}`}
       title={LANG_NAMES[next]}
-      className={`min-h-11 min-w-11 cursor-pointer px-2.5 text-sm font-bold uppercase hover:bg-ink hover:text-paper ${box}`}
+      className={`min-h-11 min-w-11 cursor-pointer px-3 text-sm font-bold hover:bg-ink hover:text-paper ${box}`}
     >
-      {lang}
+      {LANG_SHORT[lang]}
     </button>
   );
 }
